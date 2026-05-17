@@ -1,0 +1,9 @@
+reports/
+screenshots/
+__pycache__/
+*.pyc
+.pytest_cache/
+scratch/
+*.egg-info/
+.env
+baselines/

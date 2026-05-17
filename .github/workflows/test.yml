@@ -1,0 +1,56 @@
+name: SQTA Smart Automation CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install Google Chrome
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y google-chrome-stable
+
+    - name: Install Python Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Create required directories
+      run: |
+        mkdir -p reports screenshots baselines
+
+    - name: Run SQTA Test Suite (Headless)
+      run: |
+        python -m pytest --headless=true --html=reports/report.html --self-contained-html -v
+      continue-on-error: true
+
+    - name: Upload HTML Test Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: sqta-test-report
+        path: reports/
+        retention-days: 30
+
+    - name: Upload Failure Screenshots
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: failure-screenshots
+        path: screenshots/
+        retention-days: 30
